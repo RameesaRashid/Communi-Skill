@@ -5,12 +5,10 @@ import discoveryRoutes from './routes/discoveryRoutes.js';
 import cors from 'cors';
 import mongoose from "mongoose";
 import dotenv from "dotenv";
-import passport from 'passport';
 dotenv.config();
 
 const app = express();
 app.use(express.json()); 
-app.use(passport.initialize());
 
 
 app.use(cors({

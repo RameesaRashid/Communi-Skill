@@ -7,7 +7,7 @@ interface AuthContextType {
   login: (token: string, userData: User) => void;
   logout: () => void;
   loading: boolean;
-  refreshUser: () => Promise<void>; // Added to the interface
+  refreshUser: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -18,37 +18,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // Function to fetch latest user data from backend
   const refreshUser = async () => {
     try {
       const res = await api.get("/auth/me");
       setUser(res.data);
     } catch (err) {
       console.error("Could not refresh user session", err);
+      // If /auth/me fails, the token is likely invalid
+      logout(); 
     }
   };
 
   useEffect(() => {
     const checkAuth = async () => {
-      const params = new URLSearchParams(window.location.search);
-      const tokenFromUrl = params.get("token");
-
-      if (tokenFromUrl) {
-        localStorage.setItem("token", tokenFromUrl);
-        // Clean up the URL so the token is hidden
-        window.history.replaceState(
-          {},
-          document.title,
-          window.location.pathname
-        );
-      }
+      // GOOGLE AUTH LOGIC REMOVED FROM HERE
+      
       const token = localStorage.getItem("token");
       if (token) {
-        try {
-          await refreshUser(); // Use the new function here too
-        } catch {
-          localStorage.removeItem("token");
-        }
+        await refreshUser();
       }
       setLoading(false);
     };

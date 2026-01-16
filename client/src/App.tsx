@@ -5,7 +5,7 @@ import {
   Navigate,
 } from "react-router-dom";
 import { useAuth } from "./context/AuthContext";
-import Navbar from "./pages/NavBar";
+import Navbar from "./pages/Navbar";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import Discovery from "./pages/Discovery";
@@ -13,7 +13,7 @@ import CreateCourse from "./pages/CreateCourse";
 import Signup from "./pages/Signup";
 
 const AppLoader = () => (
-  <div className="min-h-screen flex items-center justify-center bg-slate-50">
+  <div className="min-h-screen flex items-center justify-center">
     <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-indigo-600"></div>
   </div>
 );
@@ -26,7 +26,7 @@ function App() {
 
   return (
     <Router>
-      <div className="min-h-screen bg-slate-50 text-slate-900 font-sans">
+      <div className="min-h-screen bg-[#0f111a] text-slate-900 font-sans">
         {user && <Navbar />}
 
         <main className="container mx-auto px-4 py-6">
