@@ -1,7 +1,12 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import api from '../api/axiosInstance';
-import { User, Mail, Lock, Sparkles, GraduationCap } from 'lucide-react';
+import {
+  User,
+  Mail,
+  Lock,
+  Sparkles,
+} from 'lucide-react';
 
 const Signup = () => {
   const [formData, setFormData] = useState({
@@ -11,100 +16,148 @@ const Signup = () => {
     skillsToTeach: '',
     skillsToLearn: ''
   });
+
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+
     try {
-      // Logic to transform comma strings into the format our Backend expects
       const payload = {
         ...formData,
-        skillsToTeach: formData.skillsToTeach.split(',').map(s => ({ 
-          skillName: s.trim(), 
-          proficiency: 'Intermediate' 
+        skillsToTeach: formData.skillsToTeach.split(',').map(s => ({
+          skillName: s.trim(),
+          proficiency: 'Intermediate'
         })),
         skillsToLearn: formData.skillsToLearn.split(',').map(s => s.trim())
       };
-      
+
       await api.post('/auth/register', payload);
-      alert("Account created! Now you can sign in.");
+      alert('Account created! Now you can sign in.');
       navigate('/login');
     } catch (err: any) {
-      alert(err.response?.data?.message || "Signup failed. Please try again.");
+      alert(err.response?.data?.message || 'Signup failed. Please try again.');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50 py-12 px-4">
-      <div className="max-w-md w-full bg-white rounded-3xl shadow-xl p-8 border border-slate-100">
-        <div className="text-center mb-8">
-          <div className="bg-indigo-100 w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4">
-            <GraduationCap className="text-indigo-600" size={32} />
-          </div>
-          <h2 className="text-3xl font-black text-slate-900">Create Account</h2>
-          <p className="text-slate-500 mt-2">Join the world's largest skill-swap network.</p>
+    <div className="min-h-screen flex items-center justify-center">
+      <div className="w-300 max-w-lg bg-white rounded-3xl shadow-xl p-8">
+        
+        {/* HEADER */}
+        <div className="text-center mb-10">
+          <h2 className="text-3xl font-extrabold text-gray-900">
+            Create Account
+          </h2>
+          <p className="text-gray-500 mt-2">
+            Join CommuniSkill and start growing today
+          </p>
         </div>
 
+        {/* FORM */}
         <form onSubmit={handleSubmit} className="space-y-4">
+          {/* Name */}
           <div className="relative">
-            <User className="absolute left-3 top-3.5 text-slate-400" size={18} />
-            <input 
-              type="text" placeholder="Full Name" required
-              className="w-full pl-10 pr-4 py-3 bg-slate-50 border-transparent rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all"
-              onChange={(e) => setFormData({...formData, name: e.target.value})}
+            <User className="absolute left-3 top-3.5 text-gray-400" size={18} />
+            <input
+              type="text"
+              required
+              placeholder="Full Name"
+              className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-400"
+              onChange={(e) =>
+                setFormData({ ...formData, name: e.target.value })
+              }
             />
           </div>
 
+          {/* Email */}
           <div className="relative">
-            <Mail className="absolute left-3 top-3.5 text-slate-400" size={18} />
-            <input 
-              type="email" placeholder="Email Address" required
-              className="w-full pl-10 pr-4 py-3 bg-slate-50 border-transparent rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all"
-              onChange={(e) => setFormData({...formData, email: e.target.value})}
+            <Mail className="absolute left-3 top-3.5 text-gray-400" size={18} />
+            <input
+              type="email"
+              required
+              placeholder="Email Address"
+              className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-400"
+              onChange={(e) =>
+                setFormData({ ...formData, email: e.target.value })
+              }
             />
           </div>
 
+          {/* Password */}
           <div className="relative">
-            <Lock className="absolute left-3 top-3.5 text-slate-400" size={18} />
-            <input 
-              type="password" placeholder="Create Password" required
-              className="w-full pl-10 pr-4 py-3 bg-slate-50 border-transparent rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all"
-              onChange={(e) => setFormData({...formData, password: e.target.value})}
+            <Lock className="absolute left-3 top-3.5 text-gray-400" size={18} />
+            <input
+              type="password"
+              required
+              placeholder="Create Password"
+              className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-400"
+              onChange={(e) =>
+                setFormData({ ...formData, password: e.target.value })
+              }
             />
           </div>
 
-          <div className="pt-2">
-            <label className="text-xs font-bold text-slate-400 uppercase ml-1">My Expertise (Teach)</label>
-            <input 
-              type="text" placeholder="React, Cooking, Piano..." required
-              className="w-full mt-1 px-4 py-3 bg-slate-50 border-transparent rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all"
-              onChange={(e) => setFormData({...formData, skillsToTeach: e.target.value})}
-            />
-          </div>
-
+          {/* Teach */}
           <div>
-            <label className="text-xs font-bold text-slate-400 uppercase ml-1">I want to learn</label>
-            <input 
-              type="text" placeholder="Python, French, Yoga..." required
-              className="w-full mt-1 px-4 py-3 bg-slate-50 border-transparent rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all"
-              onChange={(e) => setFormData({...formData, skillsToLearn: e.target.value})}
+            <label className="text-xs font-semibold text-gray-500 uppercase ml-1">
+              Skills You Can Teach
+            </label>
+            <input
+              type="text"
+              required
+              placeholder="React, Cooking, Piano..."
+              className="w-full mt-1 px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-400"
+              onChange={(e) =>
+                setFormData({ ...formData, skillsToTeach: e.target.value })
+              }
             />
           </div>
 
-          <button 
-            type="submit" disabled={loading}
-            className="w-full bg-indigo-600 text-white py-4 rounded-2xl font-black text-lg hover:bg-indigo-700 transition shadow-lg shadow-indigo-200 flex items-center justify-center gap-2"
+          {/* Learn */}
+          <div>
+            <label className="text-xs font-semibold text-gray-500 uppercase ml-1">
+              Skills You Want to Learn
+            </label>
+            <input
+              type="text"
+              required
+              placeholder="Python, French, Yoga..."
+              className="w-full mt-1 px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-400"
+              onChange={(e) =>
+                setFormData({ ...formData, skillsToLearn: e.target.value })
+              }
+            />
+          </div>
+
+          {/* SUBMIT */}
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full bg-teal-500 hover:bg-teal-600 disabled:bg-gray-400 text-white py-4 rounded-lg font-bold text-lg transition flex items-center justify-center gap-2"
           >
-            {loading ? "Creating..." : <><Sparkles size={20} /> Start Learning</>}
+            {loading ? 'Creating...' : (
+              <>
+                <Sparkles size={20} />
+                Start Learning
+              </>
+            )}
           </button>
         </form>
 
-        <p className="mt-8 text-center text-sm text-slate-500 font-medium">
-          Already have an account? <Link to="/login" className="text-indigo-600 font-bold hover:underline">Sign In</Link>
+        {/* FOOTER */}
+        <p className="mt-8 text-center text-sm text-gray-500">
+          Already have an account?{' '}
+          <Link
+            to="/login"
+            className="text-teal-600 font-semibold hover:underline"
+          >
+            Sign In
+          </Link>
         </p>
       </div>
     </div>

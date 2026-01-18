@@ -1,11 +1,12 @@
+import dotenv from "dotenv";
+dotenv.config();
 import express from 'express';
 import authRoutes from './routes/authRoutes.js';
 import courseRoutes from './routes/courseRoutes.js';
 import discoveryRoutes from './routes/discoveryRoutes.js';
+
 import cors from 'cors';
 import mongoose from "mongoose";
-import dotenv from "dotenv";
-dotenv.config();
 
 const app = express();
 app.use(express.json()); 
@@ -17,6 +18,7 @@ app.use(cors({
   allowedHeaders: ['Content-Type', 'Authorization'],
   credentials: true 
 }));
+
 
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/users', authRoutes);
