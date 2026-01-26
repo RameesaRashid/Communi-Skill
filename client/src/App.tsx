@@ -34,7 +34,7 @@ const UserRoute = ({
 }) => {
   if (!user) return <Navigate to="/login" />;
 
-  const isAdminType = user.role === "admin" || user.role === "superadmin";
+  const isAdminType = user!.role === "admin" || user!.role === "superadmin";
   if (isAdminType) return <Navigate to="/admin" />;
 
   return children;
