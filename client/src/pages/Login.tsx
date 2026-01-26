@@ -8,13 +8,12 @@ import {
   Eye,
   EyeOff,
   Loader2,
-  Facebook,
   ArrowRight,
 } from "lucide-react";
 import { GoogleLogin } from "@react-oauth/google";
-import FacebookLogin from "react-facebook-login/dist/facebook-login-render-props";
+// import FacebookLogin from "@greatsumini/react-facebook-login";
 import toast from "react-hot-toast";
-import logo from "../assets/logo.png"
+// import logo from "../assets/logo.png"
 
 const Login = () => {
   const [email, setEmail] = useState("");
@@ -33,7 +32,7 @@ const Login = () => {
       login(res.data.token, res.data.user);
       toast.success("Welcome back!");
       navigate("/dashboard");
-    } catch (err) {
+    } catch  {
       toast.error("Invalid email or password");
     } finally {
       setLoading(false);
@@ -56,24 +55,24 @@ const Login = () => {
     }
   };
 
-  const responseFacebook = async (response: any) => {
-    if (response.accessToken) {
-      setLoading(true);
-      try {
-        const res = await api.post("/auth/facebook-login", {
-          accessToken: response.accessToken,
-          userID: response.userID,
-        });
-        login(res.data.token, res.data.user);
-        toast.success("Successfully logged in with Facebook");
-        navigate("/dashboard");
-      } catch {
-        toast.error("Facebook Login failed");
-      } finally {
-        setLoading(false);
-      }
-    }
-  };
+  // const responseFacebook = async (response: any) => {
+  //   if (response.accessToken) {
+  //     setLoading(true);
+  //     try {
+  //       const res = await api.post("/auth/facebook-login", {
+  //         accessToken: response.accessToken,
+  //         userID: response.userID,
+  //       });
+  //       login(res.data.token, res.data.user);
+  //       toast.success("Successfully logged in with Facebook");
+  //       navigate("/dashboard");
+  //     } catch {
+  //       toast.error("Facebook Login failed");
+  //     } finally {
+  //       setLoading(false);
+  //     }
+  //   }
+  // };
 
   return (
     <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
@@ -212,10 +211,9 @@ const Login = () => {
                 width="200"
               />
             </div>
-
+{/* 
             <FacebookLogin
               appId="YOUR_FACEBOOK_APP_ID"
-              callback={responseFacebook}
               render={(renderProps) => (
                 <button
                   onClick={renderProps.onClick}
@@ -226,7 +224,7 @@ const Login = () => {
                   Facebook
                 </button>
               )}
-            />
+            /> */}
           </div>
 
           <p className="text-center text-sm text-slate-500 mt-10">
