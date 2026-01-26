@@ -1,4 +1,3 @@
-import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { UserPlus, LogIn, X, Sparkles } from 'lucide-react';
 
