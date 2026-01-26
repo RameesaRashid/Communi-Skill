@@ -18,6 +18,7 @@ const Discovery = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
+  const [isBuyModalOpen, setIsBuyModalOpen] = useState(false);
   const [sortBy, setSortBy] = useState("latest");
 
   const [isEnrollModalOpen, setIsEnrollModalOpen] = useState(false);
@@ -114,6 +115,10 @@ const Discovery = () => {
         onConfirm={processEnrollment}
         courseTitle={selectedCourse?.title || ""}
         userCredits={user?.credits || 0}
+        onOpenBuyModal={() => {
+          setIsEnrollModalOpen(false); // Close this modal
+          setIsBuyModalOpen(true); // Open your buy credits modal
+        }}
       />
 
       {/* Hero Section */}
@@ -143,7 +148,7 @@ const Discovery = () => {
               cursor={true}
             />
           </h1>
-          <p 
+          <p
             className="text-lg text-white/80 mb-10 max-w-4xl mx-auto leading-relaxed"
             data-aos="fade-up"
             data-aos-delay="200"
@@ -151,7 +156,7 @@ const Discovery = () => {
             The world's first credit-based skill exchange. Learn anything by
             trading your expertise.
           </p>
-          <div 
+          <div
             className="relative group max-w-3xl mx-auto"
             data-aos="fade-up"
             data-aos-delay="400"
@@ -257,7 +262,7 @@ const Discovery = () => {
                 <div className="w-6 h-6 rounded-full bg-teal-100 flex items-center justify-center">
                   <UserIcon size={12} className="text-teal-600" />
                 </div>
-                
+
                 <Link
                   to={`/profile/${course.instructor._id || course.instructor}`}
                   className="hover:underline"
@@ -298,6 +303,32 @@ const Discovery = () => {
           </div>
         ))}
       </div>
+      {/* Add this near your other modal components at the bottom of Discovery.tsx */}
+      {isBuyModalOpen && (
+        <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+          <div className="bg-white p-8 rounded-3xl max-w-sm w-full text-center">
+            <h2 className="text-2xl font-bold mb-4">Top Up Credits</h2>
+            <p className="text-slate-500 mb-6">
+              You need more credits to enroll. Would you like to go to your
+              profile to add more?
+            </p>
+            <div className="flex flex-col gap-3">
+              <button
+                onClick={() => navigate("/profile-settings")} // Adjust route as needed
+                className="bg-teal-600 text-white py-3 rounded-xl font-bold"
+              >
+                Go to Settings
+              </button>
+              <button
+                onClick={() => setIsBuyModalOpen(false)}
+                className="text-slate-400 font-bold"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       <Footer />
     </div>
   );

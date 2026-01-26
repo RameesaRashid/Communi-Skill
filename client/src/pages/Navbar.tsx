@@ -3,14 +3,12 @@ import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import {
   Compass,
-  LayoutDashboard,
   LogOut,
   Settings,
   User as UserIcon,
   ChevronDown,
   Coins,
   Plus,
-  ShieldCheck,
   Menu,
   X,
 } from "lucide-react";

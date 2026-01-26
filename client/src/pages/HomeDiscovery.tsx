@@ -1,10 +1,10 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Search, Sparkles, ArrowRight, Star, Users, BookOpen } from "lucide-react";
+import { Search, Sparkles, ArrowRight, Star } from "lucide-react";
 import api from "../api/axiosInstance";
 
 const HomeDiscovery = () => {
-  const [featuredCourses, setFeaturedCourses] = useState([]);
+  const [ , setFeaturedCourses] = useState([]);
 
   useEffect(() => {
     // Fetch courses/mentors even if not logged in
@@ -12,7 +12,7 @@ const HomeDiscovery = () => {
       try {
         const res = await api.get("/discovery/featured");
         setFeaturedCourses(res.data);
-      } catch (err) {
+      } catch {
         console.log("Showing demo content");
       }
     };

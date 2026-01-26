@@ -73,7 +73,7 @@ const MentorProfile = () => {
             <div className="bg-white/80 backdrop-blur-xl rounded-sm border border-slate-200 p-8">
               <div className="flex flex-col md:flex-row gap-8 items-start md:items-center">
                 {/* Avatar */}
-                <div cla  ssName="relative group">
+                <div className="relative group">
                   <div className="w-26 h-26 bg-gradient-to-br from-teal-100 to-emerald-50 rounded-[2rem] flex items-center justify-center text-teal-600 shadow-inner border-2 border-white">
                     <UserIcon size={50} strokeWidth={1.5} />
                   </div>
