@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { X, Sparkles, Zap, Trophy } from 'lucide-react';
 import api from '../api/axiosInstance';
 import toast from 'react-hot-toast';
@@ -30,7 +30,7 @@ const BuyCreditsModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => 
       
       await refreshUser();
       onClose();
-    } catch (err) {
+    } catch {
       toast.error("Transaction failed");
     } finally {
       setLoading(null);

@@ -164,7 +164,7 @@ const Classroom = () => {
             <div className="max-w-5xl mx-auto aspect-video w-full bg-black rounded-3xl shadow-[0_30px_60px_-15px_rgba(0,0,0,0.7)] overflow-hidden border border-white/5 relative group">
               {currentLesson?.videoUrl ? (
                 <iframe
-                  src={getEmbedUrl(currentLesson.videoUrl)}
+                  src={getEmbedUrl(currentLesson.videoUrl) ?? undefined }
                   className="w-full h-full"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen

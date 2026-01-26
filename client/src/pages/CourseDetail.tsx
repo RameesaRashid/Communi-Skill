@@ -4,7 +4,6 @@ import api from "../api/axiosInstance";
 import type { Course } from "../types";
 import { useAuth } from "../context/AuthContext";
 import {
-  BookOpen,
   Clock,
   Award,
   CheckCircle,
@@ -31,7 +30,7 @@ const CourseDetail = () => {
   const [isEnrollModalOpen, setIsEnrollModalOpen] = useState(false);
   const [isBuyModalOpen, setIsBuyModalOpen] = useState(false);
   const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
-  const [activeModule, setActiveModule] = useState<number | null>(0);
+  // const [activeModule, setActiveModule] = useState<number | null>(0);
 
   const openBuyModalFromEnroll = () => {
     setIsEnrollModalOpen(false);
