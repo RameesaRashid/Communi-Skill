@@ -6,15 +6,20 @@ import {
   Mail,
   Lock,
   Eye,
+  EyeOff,
   Loader2,
   Facebook,
+  ArrowRight,
 } from "lucide-react";
 import { GoogleLogin } from "@react-oauth/google";
 import FacebookLogin from "react-facebook-login/dist/facebook-login-render-props";
+import toast from "react-hot-toast";
+import logo from "../assets/logo.png"
 
 const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const { login } = useAuth();
@@ -26,9 +31,10 @@ const Login = () => {
     try {
       const res = await api.post("/auth/login", { email, password });
       login(res.data.token, res.data.user);
+      toast.success("Welcome back!");
       navigate("/dashboard");
-    } catch {
-      alert("Invalid credentials");
+    } catch (err) {
+      toast.error("Invalid email or password");
     } finally {
       setLoading(false);
     }
@@ -41,9 +47,10 @@ const Login = () => {
         token: credentialResponse.credential,
       });
       login(res.data.token, res.data.user);
+      toast.success("Successfully logged in with Google");
       navigate("/dashboard");
     } catch {
-      alert("Google Login failed");
+      toast.error("Google Login failed");
     } finally {
       setLoading(false);
     }
@@ -58,9 +65,10 @@ const Login = () => {
           userID: response.userID,
         });
         login(res.data.token, res.data.user);
+        toast.success("Successfully logged in with Facebook");
         navigate("/dashboard");
       } catch {
-        alert("Facebook Login failed");
+        toast.error("Facebook Login failed");
       } finally {
         setLoading(false);
       }
@@ -68,117 +76,142 @@ const Login = () => {
   };
 
   return (
-    <div className="flex items-center justify-center m-10">
-      <div className="w-full max-w-6xl bg-white rounded-xl shadow-xl overflow-hidden flex">
+    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
+      <div className="w-full max-w-[1100px] bg-white rounded-[32px] shadow-2xl shadow-slate-200/50 overflow-hidden flex flex-col md:flex-row min-h-[700px]">
         
-        {/* LEFT ILLUSTRATION */}
-        <div className="hidden md:flex w-1/2 bg-gradient-to-br from-emerald-400 via-teal-400 to-cyan-800 relative">
+        {/* LEFT ILLUSTRATION - Hidden on Mobile */}
+        <div className="hidden md:flex md:w-1/2 bg-slate-700 relative p-12 flex-col justify-between overflow-hidden">
+          {/* Decorative Gradient Blob */}
+          <div className="absolute top-[-10%] right-[-10%] w-80 h-80 bg-teal-500/20 rounded-full blur-3xl"></div>
+          <div className="absolute bottom-[-5%] left-[-5%] w-64 h-64 bg-cyan-500/10 rounded-full blur-3xl"></div>
+          
           <img
             src="https://i.pinimg.com/736x/04/53/75/045375283ac971d1b1f20a0eeb471e9f.jpg"
             alt="Learning"
-            className="absolute inset-0 w-full h-full object-cover opacity-70"
+            className="absolute inset-0 w-full h-full object-cover opacity-40 mix-blend-overlay"
           />
-          <div className="absolute inset-0 bg-black/20"></div>
+          
+          <div className="relative z-10">
+            <Link to="/" className="text-2xl font-black text-white tracking-tighter flex items-center gap-2">
+              CommuniSkill<span className="text-2xl text-teal-400">.</span>
+            </Link>
+          </div>
 
-          <div className="relative z-10 text-white">
-            <h1 className="text-5xl font-extrabold pl-10 pt-10">
-              CommuniSkill
+          <div className="relative z-10">
+            <h1 className="text-5xl font-black text-white tracking-tight mb-4">
+              Unlock Your <br />
+              <span className="text-teal-500">Potential.</span>
             </h1>
-            <p className="text-lg font-extralight opacity-90 pl-10">
-              Learn together. Grow together.
+            <p className="text-white text-sm max-w-xs tracking-tight">
+              Join thousands of learners exchanging skills and growing their careers through community power.
             </p>
+          </div>
+          
+          <div className="relative z-10 flex gap-2">
+             <div className="h-1.5 w-12 bg-teal-500 rounded-full"></div>
+             <div className="h-1.5 w-2 bg-slate-300 rounded-full"></div>
+             <div className="h-1.5 w-2 bg-slate-300 rounded-full"></div>
           </div>
         </div>
 
         {/* RIGHT FORM */}
-        <div className="w-full md:w-1/2 px-8 md:px-14 py-16">
-          <h2 className="text-3xl font-bold text-gray-900 mb-2">
-            Login
-          </h2>
-          <p className="text-gray-500 mb-8">
-            Welcome back to CommuniSkill
-          </p>
+        <div className="w-full md:w-1/2 p-8 md:p-16 flex flex-col justify-center bg-white">
+          <div className="mb-10">
+            <h2 className="text-3xl font-black text-slate-900 mb-2 tracking-tight">
+              Welcome Back
+            </h2>
+            <p className="text-slate-500 font-medium">
+              Please enter your details to sign in.
+            </p>
+          </div>
 
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form onSubmit={handleSubmit} className="space-y-5">
             {/* Email */}
-            <div>
-              <label className="text-sm font-medium text-gray-700">
-                Email
+            <div className="space-y-2">
+              <label className="text-xs font-black text-slate-400 uppercase tracking-widest ml-1">
+                Email Address
               </label>
-              <div className="relative mt-1">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+              <div className="relative group border border-slate-200 rounded-xl">
+                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-teal-500 transition-colors" size={18} />
                 <input
                   type="email"
                   disabled={loading}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="randy@email.com"
-                  className="w-full border border-gray-300 rounded-lg py-3 pl-10 pr-4 focus:outline-none focus:ring-2 focus:ring-teal-400"
+                  placeholder="name@company.com"
+                  className="w-full bg-slate-50 border-none rounded-2xl py-4 pl-12 pr-4 focus:ring-2 focus:ring-teal-500/20 focus:bg-white transition-all font-medium text-slate-900"
                   required
                 />
               </div>
             </div>
 
             {/* Password */}
-            <div>
-              <label className="text-sm font-medium text-gray-700">
-                Password
-              </label>
-              <div className="relative mt-1">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+            <div className="space-y-2">
+              <div className="flex justify-between items-center ml-1">
+                <label className="text-xs font-black text-slate-400 uppercase tracking-widest">
+                  Password
+                </label>
+                <button type="button" className="text-xs font-bold text-teal-600 hover:text-teal-700 transition-colors">
+                  Forgot?
+                </button>
+              </div>
+              <div className="relative group  border border-slate-200 rounded-xl">
+                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-teal-500 transition-colors" size={18} />
                 <input
-                  type="password"
+                  type={showPassword ? "text" : "password"}
                   disabled={loading}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full border border-gray-300 rounded-lg py-3 pl-10 pr-10 focus:outline-none focus:ring-2 focus:ring-teal-400"
+                  className="w-full bg-slate-50 border-none rounded-2xl py-4 pl-12 pr-12 focus:ring-2 focus:ring-teal-500/20 focus:bg-white transition-all font-medium text-slate-900"
                   required
                 />
-                <Eye className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
-              </div>
-
-              <div className="text-right mt-2">
                 <button
                   type="button"
-                  className="text-sm text-teal-600 hover:underline"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
                 >
-                  Forgot Password?
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
               </div>
             </div>
 
-            {/* Submit */}
+            {/* Submit Button */}
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-teal-500 hover:bg-teal-600 text-white py-3 rounded-lg font-semibold transition flex items-center justify-center gap-2"
+              className="w-full bg-teal-600 hover:bg-teal-700 text-white py-4 rounded-2xl font-bold transition-all flex items-center justify-center gap-3 active:scale-[0.98] disabled:opacity-70 disabled:active:scale-100"
             >
               {loading ? (
                 <Loader2 className="animate-spin" size={20} />
               ) : (
-                "Log In"
+                <>Sign In <ArrowRight size={18} /></>
               )}
             </button>
           </form>
 
           {/* Divider */}
-          <div className="flex items-center my-8">
-            <div className="flex-1 h-px bg-gray-200"></div>
-            <span className="px-4 text-sm text-gray-400">or</span>
-            <div className="flex-1 h-px bg-gray-200"></div>
+          <div className="relative my-10">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-slate-100"></div>
+            </div>
+            <div className="relative flex justify-center text-xs uppercase tracking-widest font-bold text-slate-400">
+              <span className="bg-white px-4">Or continue with</span>
+            </div>
           </div>
 
           {/* Social Login */}
-          <div className="space-y-4">
-            <GoogleLogin
-              onSuccess={handleGoogleSuccess}
-              onError={() => console.log("Google Login Failed")}
-              theme="outline"
-              size="large"
-              width="300"
-            
-            />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="flex justify-center overflow-hidden rounded-xl border border-slate-100 hover:border-teal-500/30 transition-colors">
+              <GoogleLogin
+                onSuccess={handleGoogleSuccess}
+                onError={() => toast.error("Google Login Failed")}
+                theme="filled_blue"
+                shape="pill"
+                text="signin_with"
+                width="200"
+              />
+            </div>
 
             <FacebookLogin
               appId="YOUR_FACEBOOK_APP_ID"
@@ -187,22 +220,22 @@ const Login = () => {
                 <button
                   onClick={renderProps.onClick}
                   disabled={loading}
-                  className="w-full flex items-center justify-center gap-3 border border-gray-300 py-3 rounded-lg hover:bg-gray-50 transition font-medium"
+                  className="flex items-center justify-center gap-3 border border-slate-100 py-3 rounded-xl hover:bg-slate-50 transition-all font-bold text-slate-600 text-sm active:scale-[0.98]"
                 >
-                  <Facebook className="text-[#1877F2]" size={20} />
-                  Continue with Facebook
+                  <Facebook className="text-[#1877F2]" size={20} fill="#1877F2" />
+                  Facebook
                 </button>
               )}
             />
           </div>
 
-          <p className="text-center text-sm text-gray-500 mt-8">
-            Don’t have an account?{" "}
+          <p className="text-center text-sm text-slate-500 mt-10">
+            New to CommuniSkill?{" "}
             <Link
               to="/signup"
-              className="text-teal-600 font-semibold hover:underline"
+              className="text-teal-600 font-black hover:text-teal-700 transition-colors underline-offset-4 hover:underline"
             >
-              Sign up
+              Create an account
             </Link>
           </p>
         </div>

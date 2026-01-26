@@ -4,6 +4,7 @@ import express from 'express';
 import authRoutes from './routes/authRoutes.js';
 import courseRoutes from './routes/courseRoutes.js';
 import discoveryRoutes from './routes/discoveryRoutes.js';
+import adminRoutes from './routes/adminRoutes.js';
 
 import cors from 'cors';
 import mongoose from "mongoose";
@@ -22,9 +23,9 @@ app.use(cors({
 
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/users', authRoutes);
+app.use('/api/v1/admin', adminRoutes); // This matches your frontend calls
 app.use('/api/v1/courses', courseRoutes);
 app.use('/api/v1/discovery', discoveryRoutes);
-
 
 mongoose.connect(process.env.MONGO_URI!)
   .then(() => console.log("✅ CommuniSkill Database Connected"))

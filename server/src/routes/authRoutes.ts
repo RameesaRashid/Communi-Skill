@@ -1,50 +1,36 @@
-import express from 'express';
-import { 
-  register, 
-  login, 
-  getMe, 
-  getDashboardStats, 
+import express from "express";
+import {
+  register,
+  login,
+  getMe,
+  getDashboardStats,
   googleLogin,
-  facebookLogin // Added this import
-} from '../controllers/authController.js';
-import { protect } from '../middleware/auth.js';
+  facebookLogin,
+  getUserProfile, // 1. Add this import
+  updateProfile,
+  getTransactionHistory,
+  purchaseCredits,
+} from "../controllers/authController.js";
+import { protect } from "../middleware/auth.js";
+import { migrateExistingUsers } from "../scripts/migrateTransactions.js";
 
 const router = express.Router();
 
-/**
- * @route   POST /api/v1/auth/register
- * @desc    Standard email/password registration
- */
-router.post('/register', register);
 
-/**
- * @route   POST /api/v1/auth/login
- * @desc    Standard email/password login
- */
-router.post('/login', login);
+router.get("/me", protect, getMe);
+router.post("/register", register);
+router.post("/login", login);
+router.get("/dashboard-stats", protect, getDashboardStats);
 
-/**
- * @route   GET /api/v1/auth/me
- * @desc    Get current user profile (Protected)
- */
-router.get('/me', protect, getMe);
+router.post("/google-login", googleLogin);
+router.post("/facebook-login", facebookLogin);
+router.put("/update-profile", protect, updateProfile);
+router.get("/transactions", protect, getTransactionHistory); 
 
-/**
- * @route   GET /api/v1/auth/dashboard-stats
- * @desc    Get user-specific dashboard data (Protected)
- */
-router.get('/dashboard-stats', protect, getDashboardStats);
+// router.get('/run-migration', protect, migrateExistingUsers);
+router.post('/purchase-credits', protect, purchaseCredits);
 
-/**
- * @route   POST /api/v1/auth/google-login
- * @desc    Verify Google ID Token from popup and login/register
- */
-router.post('/google-login', googleLogin);
-
-/**
- * @route   POST /api/v1/auth/facebook-login
- * @desc    Verify Facebook Access Token from popup and login/register
- */
-router.post('/facebook-login', facebookLogin);
+// must be last
+router.get("/:id", getUserProfile);
 
 export default router;

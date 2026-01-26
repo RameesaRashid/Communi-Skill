@@ -11,6 +11,7 @@ export interface User {
 export interface Course {
   _id: string;
   title: string;
+  thumbnail?: string;
   description: string;
   category: string;
   instructor: {
@@ -22,6 +23,7 @@ export interface Course {
     contentUrl: string;
   }[];
   enrolledStudents: string[]; // Array of User IDs
+  lessons: Lesson[];
   cost: number;
   createdAt: string;
 }
@@ -30,4 +32,11 @@ export interface DashboardData {
   enrolled: Course[];
   teaching: Course[];
   credits: number;
+}
+
+export interface Lesson {
+  title: string;
+  videoUrl?: string;
+  content?: string;
+  duration?: string;
 }

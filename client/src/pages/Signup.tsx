@@ -5,7 +5,6 @@ import {
   User,
   Mail,
   Lock,
-  Sparkles,
 } from 'lucide-react';
 
 const Signup = () => {
@@ -46,7 +45,7 @@ const Signup = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center">
-      <div className="w-300 max-w-lg bg-white rounded-3xl shadow-xl p-8">
+      <div className="w-300 max-w-lg bg-white rounded-3xl shadow-sm p-8 border border-slate-200">
         
         {/* HEADER */}
         <div className="text-center mb-10">
@@ -138,11 +137,10 @@ const Signup = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-teal-500 hover:bg-teal-600 disabled:bg-gray-400 text-white py-4 rounded-lg font-bold text-lg transition flex items-center justify-center gap-2"
+            className="w-full bg-teal-600 hover:bg-teal-600 disabled:bg-gray-400 text-white py-4 rounded-lg font-bold text-lg transition flex items-center justify-center gap-2"
           >
             {loading ? 'Creating...' : (
               <>
-                <Sparkles size={20} />
                 Start Learning
               </>
             )}

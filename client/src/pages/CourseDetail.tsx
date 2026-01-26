@@ -12,10 +12,14 @@ import {
   Loader2,
   PlayCircle,
   ChevronDown,
+  Users,
+  Layers,
 } from "lucide-react";
 import EnrollmentConfirmModal from "../components/EnrollmentConfirmModal";
 import RegisterPromptModal from "../components/RegisterPrompt";
+import BuyCreditsModal from "../components/BuyCreditsModal";
 import Footer from "../components/Footer";
+import toast from "react-hot-toast";
 
 const CourseDetail = () => {
   const { id } = useParams();
@@ -25,8 +29,14 @@ const CourseDetail = () => {
   const [course, setCourse] = useState<Course | null>(null);
   const [loading, setLoading] = useState(true);
   const [isEnrollModalOpen, setIsEnrollModalOpen] = useState(false);
+  const [isBuyModalOpen, setIsBuyModalOpen] = useState(false);
   const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
   const [activeModule, setActiveModule] = useState<number | null>(0);
+
+  const openBuyModalFromEnroll = () => {
+    setIsEnrollModalOpen(false);
+    setTimeout(() => setIsBuyModalOpen(true), 200);
+  };
 
   useEffect(() => {
     const fetchCourse = async () => {
@@ -35,6 +45,7 @@ const CourseDetail = () => {
         setCourse(res.data);
       } catch (err) {
         console.error("Error fetching course details:", err);
+        toast.error("Failed to load course details");
       } finally {
         setLoading(false);
       }
@@ -54,216 +65,216 @@ const CourseDetail = () => {
     try {
       setIsEnrollModalOpen(false);
       await api.post(`/courses/enroll/${id}`);
-      alert("Welcome to the course!");
+
+      toast.success("Enrolled Successfully!", {
+        icon: "🎉",
+        style: {
+          borderRadius: "15px",
+          background: "#0f172a",
+          color: "#fff",
+        },
+      });
+
       await refreshUser();
+      navigate(`/classroom/${id}`);
     } catch (err: any) {
-      alert(err.response?.data?.message || "Enrollment failed");
+      toast.error(err.response?.data?.message || "Enrollment failed");
     }
   };
 
   if (loading)
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="animate-spin text-teal-600" size={40} />
+      <div className="min-h-screen flex items-center justify-center bg-white">
+        <div className="flex flex-col items-center gap-4">
+          <Loader2 className="animate-spin text-teal-600" size={48} />
+          <p className="text-slate-400 font-medium animate-pulse">Loading course data...</p>
+        </div>
       </div>
     );
 
-  if (!course) return <div className="p-20 text-center">Course not found.</div>;
+  if (!course) return <div className="p-20 text-center font-bold text-slate-500">Course not found.</div>;
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
-      <div className="flex-grow">
-        {/* Header Navigation */}
-        <div className="max-w-7xl mx-auto px-4 pt-8">
+    <div className="min-h-screen bg-white flex flex-col font-sans">
+      {/* Top Navigation */}
+      <nav className="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-slate-100">
+        <div className="max-w-7xl mx-auto px-4 h-16 flex items-center">
           <button
             onClick={() => navigate(-1)}
-            className="flex items-center gap-2 text-slate-500 hover:text-teal-600 transition-colors font-semibold"
+            className="group flex items-center gap-2 text-slate-500 hover:text-teal-600 transition-all font-bold text-sm"
           >
-            <ChevronLeft size={20} /> Back to Discovery
+            <ChevronLeft size={18} className="group-hover:-translate-x-1 transition-transform" /> 
+            Back to Discovery
           </button>
         </div>
+      </nav>
 
-        <main className="max-w-7xl mx-auto px-4 py-10 grid grid-cols-1 lg:grid-cols-3 gap-12">
-          {/* Left Column: Content */}
-          <div className="lg:col-span-2 space-y-10">
-            <section>
-              <span className="bg-teal-100 text-teal-700 px-4 py-1.5 rounded-full text-sm font-bold uppercase tracking-wider">
-                {course.category}
-              </span>
-              <h1 className="text-4xl md:text-5xl font-black text-slate-900 mt-6 mb-4">
-                {course.title}
-              </h1>
-              <p className="text-xl text-slate-500 leading-relaxed">
-                {course.description}
-              </p>
-            </section>
+      <div className="flex-grow">
+        {/* Hero Section */}
+        <div className="bg-slate-900 py-16 md:py-14 text-white relative overflow-hidden">
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-teal-900/20 via-slate-900 to-slate-900" />
+          
+          <div className="max-w-7xl mx-auto px-4 relative z-10">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 items-center">
+              <div className="lg:col-span-2 space-y-6">
+                <div className="flex items-center gap-3">
+                  <span className="bg-teal-500/20 text-teal-300 border border-teal-500/30 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest">
+                    {course.category}
+                  </span>
+                </div>
+                
+                <h1 className="text-3xl md:text-[3rem] font-black tracking-tight leading-tight">
+                  {course.title}
+                </h1>
+                
+                <p className="text-lg md:text-xl text-slate-300 max-w-2xl leading-relaxed">
+                  {course.description}
+                </p>
 
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
-              <div className="bg-white p-6 rounded-sm border border-slate-100 shadow-sm">
-                <Clock className="text-teal-600 mb-3" size={24} />
-                <p className="text-xs text-slate-400 font-bold uppercase tracking-tight">
-                  Duration
-                </p>
-                <p className="text-lg font-bold text-slate-800">4-6 Hours</p>
-              </div>
-              <div className="bg-white p-6 rounded-sm border border-slate-100 shadow-sm">
-                <PlayCircle className="text-teal-600 mb-3" size={24} />
-                <p className="text-xs text-slate-400 font-bold uppercase tracking-tight">
-                  Lessons
-                </p>
-                <p className="text-lg font-bold text-slate-800">12 Modules</p>
-              </div>
-              <div className="bg-white p-6 rounded-sm border border-slate-100 shadow-sm">
-                <Award className="text-teal-600 mb-3" size={24} />
-                <p className="text-xs text-slate-400 font-bold uppercase tracking-tight">
-                  Certification
-                </p>
-                <p className="text-lg font-bold text-slate-800">
-                  Skill Verified
-                </p>
+                <div className="flex flex-wrap items-center gap-6 pt-4 text-sm text-slate-400">
+                  <div className="flex items-center gap-2">
+                    <Users size={18} className="text-teal-500" />
+                    <span className="font-medium text-slate-200">{course.enrolledStudents?.length || 0} Students enrolled</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Clock size={18} className="text-teal-500" />
+                    <span className="font-medium text-slate-200">Self-paced learning</span>
+                  </div>
+                </div>
               </div>
             </div>
+          </div>
+        </div>
 
-            <section className="bg-white rounded-[32px] p-8 border border-slate-100 shadow-sm">
-              <h2 className="text-2xl font-bold text-slate-800 mb-6">
-                What you'll learn
+        <main className="max-w-7xl mx-auto px-4 py-12 grid grid-cols-1 lg:grid-cols-3 gap-12">
+          {/* Left: Detailed Info */}
+          <div className="lg:col-span-2 space-y-12">
+            
+            {/* Quick Stats Grid */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {[
+                { icon: Clock, label: "Duration", val: "6+ Hours", color: "text-blue-500" },
+                { icon: PlayCircle, label: "Modules", val: `${course.lessons?.length || 0} Lessons`, color: "text-teal-500" },
+                { icon: Layers, label: "Level", val: "All Levels", color: "text-purple-500" },
+                { icon: Award, label: "Certificate", val: "Included", color: "text-amber-500" },
+              ].map((stat, i) => (
+                <div key={i} className="bg-slate-50 border border-slate-100 p-4 rounded-2xl">
+                  <stat.icon className={`${stat.color} mb-2`} size={20} />
+                  <p className="text-[10px] uppercase font-black text-slate-400 tracking-widest">{stat.label}</p>
+                  <p className="font-bold text-slate-800">{stat.val}</p>
+                </div>
+              ))}
+            </div>
+
+            {/* Learning Objectives */}
+            <section className="bg-slate-50/50 rounded-[32px] p-8 md:p-10 border border-slate-100">
+              <h2 className="text-2xl font-black text-slate-900 mb-8 flex items-center gap-3">
+                <CheckCircle className="text-teal-600" /> What you'll achieve
               </h2>
-              <ul className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-y-4 gap-x-8">
                 {[
-                  "Master core fundamentals",
-                  "Practical real-world projects",
-                  "Direct mentorship access",
-                  "Resource library inclusion",
+                  "Master industrial-grade workflows",
+                  "Build a professional portfolio piece",
+                  "Access to exclusive mentor resources",
+                  "Lifetime access to course updates",
+                  "Verified skill badge for your profile",
+                  "Community support & networking",
                 ].map((item, idx) => (
-                  <li
-                    key={idx}
-                    className="flex items-start gap-3 text-slate-600"
-                  >
-                    <CheckCircle
-                      className="text-teal-500 mt-1 shrink-0"
-                      size={18}
-                    />
+                  <div key={idx} className="flex items-center gap-3 text-slate-600 font-medium">
+                    <div className="w-5 h-5 rounded-full bg-teal-100 flex items-center justify-center shrink-0">
+                      <div className="w-2 h-2 rounded-full bg-teal-600" />
+                    </div>
                     <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-
-            <section className="mt-12">
-              <div className="flex items-center justify-between mb-8">
-                <h2 className="text-2xl font-bold text-slate-800">
-                  Course Curriculum
-                </h2>
-                <span className="text-sm font-medium text-slate-400">
-                  12 Lessons • 4h 30m total
-                </span>
-              </div>
-
-              <div className="space-y-4">
-                {/* Mock curriculum data - later you can fetch this from course.curriculum */}
-                {[
-                  {
-                    title: "Introduction & Foundations",
-                    lessons: [
-                      "Welcome to the course",
-                      "Core Concepts Overview",
-                      "Setting up your environment",
-                    ],
-                  },
-                  {
-                    title: "Deep Dive into Architecture",
-                    lessons: [
-                      "Understanding the workflow",
-                      "Component Lifecycle",
-                      "State Management",
-                    ],
-                  },
-                  {
-                    title: "Practical Implementation",
-                    lessons: [
-                      "Building your first project",
-                      "Handling API requests",
-                      "Error Handling",
-                    ],
-                  },
-                ].map((module, idx) => (
-                  <div
-                    key={idx}
-                    className="border border-slate-100 rounded-2xl overflow-hidden bg-white shadow-sm"
-                  >
-                    <button
-                      onClick={() =>
-                        setActiveModule(activeModule === idx ? null : idx)
-                      }
-                      className="w-full flex items-center justify-between p-6 hover:bg-slate-50 transition-colors"
-                    >
-                      <div className="flex items-center gap-4">
-                        <div className="w-8 h-8 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center font-bold text-sm">
-                          {idx + 1}
-                        </div>
-                        <span className="font-bold text-slate-700">
-                          {module.title}
-                        </span>
-                      </div>
-                      <ChevronDown
-                        className={`text-slate-400 transition-transform ${
-                          activeModule === idx ? "rotate-180" : ""
-                        }`}
-                        size={20}
-                      />
-                    </button>
-
-                    {activeModule === idx && (
-                      <div className="px-6 pb-6 space-y-3 animate-in slide-in-from-top-2 duration-200">
-                        {module.lessons.map((lesson, lIdx) => (
-                          <div
-                            key={lIdx}
-                            className="flex items-center gap-3 text-slate-500 text-sm pl-12 py-1"
-                          >
-                            <PlayCircle size={14} className="text-teal-400" />
-                            <span>{lesson}</span>
-                          </div>
-                        ))}
-                      </div>
-                    )}
                   </div>
                 ))}
               </div>
             </section>
+
+            {/* Curriculum */}
+            <section>
+              <h2 className="text-2xl font-black text-slate-900 mb-6">Curriculum</h2>
+              <div className="space-y-3">
+                {course.lessons && course.lessons.length > 0 ? (
+                  course.lessons.map((lesson, idx) => (
+                    <div 
+                      key={idx}
+                      className="group flex items-center justify-between p-5 bg-white border border-slate-100 rounded-2xl hover:border-teal-200 hover:shadow-md hover:shadow-teal-500/5 transition-all"
+                    >
+                      <div className="flex items-center gap-4">
+                        <div className="w-10 h-10 rounded-xl bg-slate-50 text-slate-400 group-hover:bg-teal-50 group-hover:text-teal-600 flex items-center justify-center font-black text-sm transition-colors">
+                          {idx + 1}
+                        </div>
+                        <div>
+                          <p className="font-bold text-slate-800">{lesson.title}</p>
+                          <p className="text-xs text-slate-400 font-medium">Video Lesson • 12:00 mins</p>
+                        </div>
+                      </div>
+                      <PlayCircle className="text-slate-200 group-hover:text-teal-500 transition-colors" size={24} />
+                    </div>
+                  ))
+                ) : (
+                  <p className="text-slate-400 italic">Curriculum details coming soon.</p>
+                )}
+              </div>
+            </section>
           </div>
 
-          {/* Right Column: Enrollment Card */}
-          <div className="lg:col-span-1 border-1 border-slate-200">
-            <div className="sticky top-10 bg-white rounded-sm p-8 border border-slate-100 shadow-xl shadow-slate-50">
-              <div className="h-70 bg-slate-50 rounded-[30px] flex items-center justify-center text-slate-200 mb-8">
-                <BookOpen size={80} />
-              </div>
-
-              <div className="flex justify-between items-end mb-8">
-                <div>
-                  <p className="text-xs font-black text-slate-400 uppercase tracking-widest mb-1">
-                    Exchange Price
-                  </p>
-                  <p className="text-xl font-black text-slate-900">1 Credit</p>
+          {/* Right: Floating Enrollment Card */}
+          <div className="lg:col-span-1">
+            <div className="sticky top-24 space-y-6">
+              <div className="bg-white rounded-[40px] overflow-hidden border border-slate-200 shadow-xl shadow-slate-200/60 transition-all hover:shadow-teal-500/10">
+                {/* Thumbnail Display */}
+                <div className="relative h-56 w-full bg-slate-100">
+                  <img 
+                    src={course.thumbnail || "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?q=80&w=1000&auto=format&fit=crop"} 
+                    alt={course.title}
+                    className="w-full h-full object-cover"
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).src = "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?q=80&w=1000&auto=format&fit=crop";
+                    }}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-6">
+                    <p className="text-white text-[8px] font-bold uppercase tracking-widest bg-teal-600 px-3 py-1 rounded-full">
+                      Preview Course
+                    </p>
+                  </div>
                 </div>
-                <div className="text-right">
-                  <p className="text-sm font-bold text-teal-600">Instructor</p>
-                  <p className="text-slate-800 font-medium">
-                    {course.instructor?.name}
+
+                <div className="p-8">
+                  <div className="flex justify-between items-center mb-8">
+                    <div>
+                      <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Price</p>
+                      <div className="flex items-baseline gap-1">
+                        <span className="text-2xl font-black text-slate-900">1</span>
+                        <span className="text-xs font-bold text-slate-500 uppercase tracking-tighter">Credit</span>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Mentor</p>
+                      <p className="text-slate-900 text-sm font-bold">
+                        {course.instructor?.name || "Expert Mentor"}
+                      </p>
+                    </div>
+                  </div>
+
+                  {user?.role !== "admin" ? (
+                    <button
+                      onClick={handleEnrollClick}
+                      className="w-full bg-teal-600 hover:bg-teal-700 text-white py-5 rounded-[20px] font-extrabold text-xs uppercase tracking-widest transition-all cursor-pointer active:scale-95 flex items-center justify-center gap-2"
+                    >
+                      Enroll Now <ChevronDown size={16} className="-rotate-90" />
+                    </button>
+                  ) : (
+                    <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100 text-center">
+                       <p className="text-xs font-bold text-slate-500">Admin Mode Enabled</p>
+                    </div>
+                  )}
+
+                  <p className="text-center text-[10px] text-slate-400 font-bold uppercase tracking-tight mt-6">
+                    30-Day Money Back Guarantee
                   </p>
                 </div>
               </div>
-
-              <button
-                onClick={handleEnrollClick}
-                className="w-full bg-teal-600 hover:bg-teal-700 text-white py-3 rounded-2xl font-bold text-sm transition-all shadow-sm shadow-teal-200 active:scale-95"
-              >
-                Enroll Now
-              </button>
-
-              <p className="text-center text-slate-400 text-xs mt-6">
-                Enrollment gives you lifetime access to this course material.
-              </p>
             </div>
           </div>
         </main>
@@ -271,17 +282,34 @@ const CourseDetail = () => {
 
       <Footer />
 
+      {/* Mobile Sticky CTA */}
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 p-4 bg-white/90 backdrop-blur-lg border-t border-slate-100 z-50">
+        <button
+          onClick={handleEnrollClick}
+          className="w-full bg-teal-600 text-white py-4 rounded-2xl font-black text-xs uppercase tracking-widest shadow-lg shadow-teal-500/20"
+        >
+          Enroll for 1 Credit
+        </button>
+      </div>
+
       {/* Modals */}
       <RegisterPromptModal
         isOpen={isRegisterModalOpen}
         onClose={() => setIsRegisterModalOpen(false)}
       />
+
       <EnrollmentConfirmModal
         isOpen={isEnrollModalOpen}
         onClose={() => setIsEnrollModalOpen(false)}
         onConfirm={processEnrollment}
+        onOpenBuyModal={openBuyModalFromEnroll}
         courseTitle={course.title}
         userCredits={user?.credits || 0}
+      />
+
+      <BuyCreditsModal
+        isOpen={isBuyModalOpen}
+        onClose={() => setIsBuyModalOpen(false)}
       />
     </div>
   );

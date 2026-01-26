@@ -6,12 +6,21 @@ import {
   CheckCircle,
   ChevronLeft,
   Loader2,
+  Video,
+  FileText,
+  Clock,
+  BookOpen,
 } from "lucide-react";
 import Footer from "../components/Footer";
+import { useAuth } from "../context/AuthContext";
+import { toast } from "react-hot-toast";
+import confetti from "canvas-confetti";
 
 const Classroom = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { loading: authLoading } = useAuth();
+
   const [course, setCourse] = useState<any>(null);
   const [activeLesson, setActiveLesson] = useState(0);
   const [isCompleting, setIsCompleting] = useState(false);
@@ -21,151 +30,272 @@ const Classroom = () => {
       try {
         const res = await api.get(`/courses/${id}`);
         setCourse(res.data);
-      } catch (err) {
-        console.error("Failed to fetch course content", err);
+      } catch {
+        toast.error("Access Denied: Please enroll first");
         navigate("/dashboard");
       }
     };
     fetchContent();
   }, [id, navigate]);
 
-  // Calculate progress based on active lesson
-  const totalLessons = course?.curriculum?.reduce((acc: number, mod: any) => acc + mod.lessons.length, 0) || 1;
-  const progressPercentage = Math.round(((activeLesson + 1) / totalLessons) * 100);
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [activeLesson]);
+
+  const getEmbedUrl = (url: string) => {
+    if (!url) return null;
+    let videoId = "";
+    if (url.includes("v=")) {
+      videoId = url.split("v=")[1].split("&")[0];
+    } else if (url.includes("youtu.be/")) {
+      videoId = url.split("youtu.be/")[1].split("?")[0];
+    } else if (url.includes("embed/")) {
+      return url;
+    }
+    return videoId ? `https://www.youtube.com/embed/${videoId}?rel=0&modestbranding=1` : url;
+  };
+
+  const totalLessons = course?.lessons?.length || 0;
+  const progressPercentage =
+    totalLessons > 0
+      ? Math.round(((activeLesson + 1) / totalLessons) * 100)
+      : 0;
 
   const handleCompleteCourse = async () => {
     try {
       setIsCompleting(true);
-      // Calls the logic that moves course to 'completedCourses' and rewards Mentor +2 credits
       await api.post(`/courses/complete/${id}`);
+
+      const duration = 4 * 1000;
+      const animationEnd = Date.now() + duration;
+      const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 9999 };
+
+      const randomInRange = (min: number, max: number) => Math.random() * (max - min) + min;
+
+      const interval: any = setInterval(function () {
+        const timeLeft = animationEnd - Date.now();
+        if (timeLeft <= 0) return clearInterval(interval);
+
+        const particleCount = 50 * (timeLeft / duration);
+        confetti({
+          ...defaults,
+          particleCount,
+          origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 },
+        });
+        confetti({
+          ...defaults,
+          particleCount,
+          origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 },
+        });
+      }, 250);
+
+      toast.success("Skill Mastered! You've earned your badge. 🎉", {
+        duration: 5000,
+        style: {
+          borderRadius: "20px",
+          background: "#0f172a",
+          color: "#fff",
+          padding: "20px",
+          fontWeight: "bold",
+        },
+      });
+
+      setTimeout(() => navigate("/dashboard"), 3500);
       
-      alert("Congratulations! You've finished the course and the mentor has been rewarded.");
-      
-      // Redirect to dashboard where the course will now appear in "Finished Lessons"
-      navigate("/dashboard");
     } catch (err: any) {
-      alert(err.response?.data?.message || "Error completing course");
+      toast.error(err.response?.data?.message || "Error completing course");
     } finally {
       setIsCompleting(false);
     }
   };
 
-  if (!course) return null;
+  if (authLoading || !course)
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-white">
+        <Loader2 className="animate-spin text-teal-600 mb-4" size={48} />
+        <p className="text-slate-400 font-bold uppercase tracking-widest text-xs animate-pulse">Syncing your classroom...</p>
+      </div>
+    );
+
+  const currentLesson = course.lessons?.[activeLesson] || null;
 
   return (
-    <div className="min-h-screen bg-white flex flex-col">
-      {/* 1. HEADER: Progress & Nav */}
-      <header className="bg-slate-900 text-white py-4 px-6 h-20 flex justify-between items-center sticky top-0 z-50">
+    <div className="min-h-screen bg-white flex flex-col font-sans">
+      {/* HEADER: Dynamic Progress */}
+      <header className="bg-slate-950 text-white py-4 px-6 h-20 flex justify-between items-center sticky top-20 z-50 border-b border-white/5 shadow-xl">
         <button
           onClick={() => navigate("/dashboard")}
-          className="flex items-center gap-2 hover:text-teal-400 transition-colors font-medium"
+          className="cursor-pointer group flex items-center gap-3 hover:text-teal-400 transition-all font-bold text-sm"
         >
-          <ChevronLeft size={20} />
-          <span className="hidden sm:inline">Back to Dashboard</span>
-        </button>
-        
-        <h1 className="hidden md:block font-bold text-base truncate max-w-md">
-          {course.title}
-        </h1>
-
-        <div className="flex items-center gap-4">
-          <div className="text-right hidden sm:block">
-            <p className="text-[10px] uppercase text-slate-400 font-bold tracking-widest">Your Progress</p>
-            <p className="text-xs font-bold text-teal-400">{progressPercentage}% Complete</p>
+          <div className="p-2 rounded-xl group-hover:bg-teal-500/20 transition-colors">
+            <ChevronLeft size={18} />
           </div>
-          <div className="w-24 h-2 bg-slate-700 rounded-full overflow-hidden">
-            <div 
-              className="bg-teal-500 h-full transition-all duration-500" 
+          <span className="hidden sm:inline">Exit Classroom</span>
+        </button>
+
+        <div className="hidden lg:flex flex-col items-center max-w-md">
+          <p className="text-[10px] uppercase text-teal-500 font-black tracking-[0.2em] mb-1">Current Course</p>
+          <h1 className="font-bold text-sm truncate w-full text-center text-slate-200">
+            {course.title}
+          </h1>
+        </div>
+
+        <div className="flex items-center gap-6">
+          <div className="text-right hidden md:block">
+            <p className="text-[10px] uppercase text-slate-500 font-black tracking-widest">Mastery</p>
+            <p className="text-sm font-black text-teal-400">{progressPercentage}%</p>
+          </div>
+          <div className="w-24 md:w-32 h-2.5 bg-white/10 rounded-full overflow-hidden p-0.5 border border-white/5">
+            <div
+              className="bg-gradient-to-r from-teal-600 to-teal-400 h-full rounded-full transition-all duration-700 ease-out"
               style={{ width: `${progressPercentage}%` }}
             ></div>
           </div>
         </div>
       </header>
 
-      {/* 2. MAIN CONTENT AREA */}
-      <div className="flex flex-col lg:flex-row flex-grow overflow-hidden">
+      {/* MAIN LAYOUT */}
+      <div className="flex flex-col lg:flex-row flex-grow">
         
-        {/* LEFT COLUMN: Video Player & Info */}
-        <div className="flex-grow flex flex-col bg-black">
-          {/* Video Placeholder */}
-          <div className="aspect-video w-full flex items-center justify-center relative group bg-slate-950">
-            <div className="text-center text-slate-600">
-              <Play size={80} className="mx-auto mb-4 opacity-20 group-hover:opacity-40 transition-opacity" />
-              <p className="text-sm font-medium">
-                Streaming: {course.curriculum?.[0]?.lessons[activeLesson] || "Module Lesson"}
-              </p>
+        {/* LEFT: Video & Reading Material */}
+        <div className="flex-grow flex flex-col bg-slate-50 overflow-y-auto custom-scrollbar">
+          {/* Video Theater Box */}
+          <div className="w-full bg-slate-950 p-0 md:p-6 lg:p-10">
+            <div className="max-w-5xl mx-auto aspect-video w-full bg-black rounded-3xl shadow-[0_30px_60px_-15px_rgba(0,0,0,0.7)] overflow-hidden border border-white/5 relative group">
+              {currentLesson?.videoUrl ? (
+                <iframe
+                  src={getEmbedUrl(currentLesson.videoUrl)}
+                  className="w-full h-full"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                ></iframe>
+              ) : (
+                <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-900 text-slate-600">
+                  <Video size={64} className="mb-4 opacity-20" />
+                  <p className="font-bold uppercase tracking-widest text-xs">Conceptual Module: No Video</p>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Lesson Content */}
+          <div className="max-w-5xl mx-auto w-full p-8 md:p-12">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="bg-teal-100 text-teal-700 text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-widest">
+                Module {activeLesson + 1}
+              </div>
+              <div className="flex items-center gap-1 text-slate-400 text-xs font-bold">
+                <Clock size={14} />
+                <span>Est. 15 mins</span>
+              </div>
             </div>
 
-            {/* Content Info Overlay */}
-            <div className="absolute bottom-0 left-0 right-0 p-10 bg-gradient-to-t from-black via-black/60 to-transparent">
-              <span className="text-teal-400 text-xs font-bold uppercase tracking-widest mb-2 block">
-                Lesson {activeLesson + 1}
-              </span>
-              <h2 className="text-2xl font-bold text-white mb-2">
-                {course.curriculum?.[0]?.lessons[activeLesson] || "Introduction"}
-              </h2>
-              <p className="text-slate-300 text-sm max-w-2xl">
-                In this session, we deep dive into the core concepts of {course.category}. 
-                Follow along with the instructor and complete the exercises mentioned.
-              </p>
+            <h2 className="text-3xl md:text-4xl font-black text-slate-900 mb-8 leading-tight">
+              {currentLesson?.title || "Untitled Lesson"}
+            </h2>
+
+            <div className="bg-white rounded-[3px] p-8 md:p-10 border border-slate-200 mb-12">
+              <div className="flex items-center gap-3 mb-8 border-b border-slate-50 pb-6">
+                <div className="w-10 h-10 rounded-2xl bg-teal-50 flex items-center justify-center text-teal-600">
+                  <FileText size={20} />
+                </div>
+                <h3 className="font-black text-slate-800 uppercase tracking-wide text-sm">Learning Materials</h3>
+              </div>
+
+              <div className="prose prose-slate max-w-none text-slate-600 leading-relaxed text-lg">
+                {currentLesson?.content ? (
+                  <p className="whitespace-pre-wrap">{currentLesson.content}</p>
+                ) : (
+                  <div className="flex flex-col items-center py-10 text-slate-400">
+                    <BookOpen size={40} className="mb-4 opacity-10" />
+                    <p className="italic text-sm">Watch the video above to complete this module.</p>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>
 
-        {/* RIGHT COLUMN: Sidebar Curriculum */}
-        <aside className="w-full lg:w-[400px] border-l border-slate-100 flex flex-col bg-slate-50 h-[600px] lg:h-auto">
-          <div className="p-6 border-b border-slate-200 bg-white">
-            <h3 className="font-bold text-slate-800 flex items-center gap-2">
-              Course Curriculum
-            </h3>
+        {/* RIGHT: Modern Sidebar Curriculum */}
+        <aside className="w-full lg:w-[420px] bg-white border-l border-slate-100 flex flex-col h-[500px] lg:h-[calc(100vh-80px)] sticky top-40">
+          <div className="p-6 border-b border-slate-100 flex items-center justify-between bg-white/80 backdrop-blur-md">
+            <h3 className="font-black text-slate-900 uppercase tracking-tighter text-base">Course Content</h3>
+            <span className="bg-slate-900 text-white text-[10px] font-black px-2 py-1 rounded-md">
+              {totalLessons} UNITS
+            </span>
           </div>
 
-          {/* Scrollable Lesson List */}
-          <div className="flex-grow overflow-y-auto divide-y divide-slate-100">
-            {course.curriculum?.map((module: any, mIdx: number) => (
-              <div key={mIdx}>
-                <div className="bg-slate-200/50 px-6 py-3 text-[10px] font-black text-slate-500 uppercase tracking-widest">
-                  {module.title}
+          <div className="flex-grow overflow-y-auto divide-y divide-slate-50 custom-scrollbar">
+            {course.lessons?.map((lesson: any, lIdx: number) => (
+              <button
+                key={lIdx}
+                onClick={() => setActiveLesson(lIdx)}
+                className={`w-full flex items-center gap-4 px-6 py-6 transition-all text-left group relative ${
+                  activeLesson === lIdx
+                    ? "bg-teal-50/50"
+                    : "hover:bg-slate-50"
+                }`}
+              >
+                {activeLesson === lIdx && (
+                  <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-teal-600 shadow-[2px_0_10px_rgba(20,184,166,0.3)]" />
+                )}
+                
+                <div className={`shrink-0 w-8 h-8 rounded-xl flex items-center justify-center font-black text-xs transition-all ${
+                  activeLesson === lIdx 
+                    ? "bg-teal-600 text-white scale-110" 
+                    : activeLesson > lIdx 
+                      ? "bg-teal-100 text-teal-600" 
+                      : "bg-slate-100 text-slate-400 group-hover:bg-slate-200"
+                }`}>
+                  {activeLesson > lIdx ? <CheckCircle size={16} /> : lIdx + 1}
                 </div>
-                {module.lessons.map((lesson: string, lIdx: number) => (
-                  <button
-                    key={lIdx}
-                    onClick={() => setActiveLesson(lIdx)}
-                    className={`w-full flex items-center gap-4 px-6 py-5 transition-all text-left border-l-4 ${
-                      activeLesson === lIdx
-                        ? "bg-white border-teal-600 shadow-sm"
-                        : "border-transparent hover:bg-white/50"
-                    }`}
-                  >
-                    <div className={activeLesson === lIdx ? "text-teal-600" : "text-slate-300"}>
-                      {activeLesson > lIdx ? <CheckCircle size={18} /> : <Play size={18} />}
-                    </div>
-                    <span className={`text-sm font-semibold ${activeLesson === lIdx ? "text-slate-900" : "text-slate-500"}`}>
-                      {lesson}
+
+                <div className="flex flex-col overflow-hidden">
+                  <span className={`text-sm font-black truncate leading-tight ${
+                    activeLesson === lIdx ? "text-teal-900" : "text-slate-700"
+                  }`}>
+                    {lesson.title}
+                  </span>
+                  <div className="flex items-center gap-2 mt-1">
+                    <span className="text-[9px] uppercase font-bold text-slate-400 tracking-widest">
+                      {lesson.videoUrl ? "Video session" : "Reading unit"}
                     </span>
-                  </button>
-                ))}
-              </div>
+                  </div>
+                </div>
+              </button>
             ))}
           </div>
 
-          {/* 3. PINNED BOTTOM ACTION: Mark as Complete */}
-          <div className="p-6 bg-white border-t border-slate-200 border-b-1 shadow-[0_-10px_20px_rgba(0,0,0,0.02)]">
-            <button
-              onClick={handleCompleteCourse}
-              disabled={isCompleting}
-              className="w-full bg-teal-500 hover:bg-teal-600 disabled:bg-slate-300 text-white py-4 rounded-2xl font-bold transition-all flex items-center justify-center gap-3 shadow-lg shadow-teal-100 active:scale-[0.98]"
-            >
-              {isCompleting ? <Loader2 className="animate-spin" size={20} /> : <CheckCircle size={20} />}
-              Mark Course as Complete
-            </button>
-            <p className="text-[10px] text-center text-slate-400 mt-4 leading-relaxed px-2">
-              Verifying completion sends <span className="text-teal-600 font-bold">2 Credits</span> to the mentor's wallet.
+          {/* SIDEBAR FOOTER ACTION */}
+          <div className="p-8 bg-white border-t border-slate-100">
+            {activeLesson < totalLessons - 1 ? (
+              <button
+                onClick={() => setActiveLesson((prev) => prev + 1)}
+                className="w-full bg-slate-900 hover:bg-teal-600 text-white py-5 rounded-[22px] font-black text-xs uppercase tracking-[0.2em] transition-all flex items-center justify-center gap-3 shadow-xl hover:shadow-teal-500/20 active:scale-95"
+              >
+                Next Module <Play size={14} fill="currentColor" />
+              </button>
+            ) : (
+              <button
+                onClick={handleCompleteCourse}
+                disabled={isCompleting}
+                className="w-full bg-teal-600 hover:bg-teal-700 disabled:bg-slate-200 text-white py-5 rounded-[22px] font-black text-xs uppercase tracking-[0.2em] transition-all flex items-center justify-center gap-3 shadow-xl shadow-teal-500/30 active:scale-95"
+              >
+                {isCompleting ? (
+                  <Loader2 className="animate-spin" size={18} />
+                ) : (
+                  <CheckCircle size={18} />
+                )}
+                Claim Mastery
+              </button>
+            )}
+            <p className="text-[9px] text-center text-slate-400 mt-5 font-bold uppercase tracking-tight">
+              Review completed? Finish to release credits.
             </p>
           </div>
         </aside>
       </div>
-      
+
       <Footer />
     </div>
   );
