@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import api from "../api/axiosInstance";
-import { useAuth } from "../context/AuthContext"; // Import your Auth context
+import { useAuth } from "../context/AuthContext"; 
 import {
   Users,
   BookOpen,
@@ -13,7 +13,7 @@ import {
   Trash2,
   Edit3,
   ShieldAlert,
-  ClipboardList, // New icon for logs
+  ClipboardList,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
@@ -67,7 +67,7 @@ const AdminDashboard = () => {
     }
   };
 
-  // --- NEW: Fetch logs for Superadmin ---
+  // Fetch logs for Superadmin
   const fetchLogs = async () => {
     if (currentUser?.role !== "superadmin") return;
     try {

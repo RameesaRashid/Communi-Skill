@@ -140,7 +140,7 @@ const MentorProfile = () => {
                 <div className="p-2 bg-teal-500 rounded-xl text-white">
                   <Award size={16} />
                 </div>
-                Mastered Skills
+                Mastered Skills 
               </h2>
               <div className="space-y-6">
                 {mentor.skillsToTeach?.map((skill, idx) => (
