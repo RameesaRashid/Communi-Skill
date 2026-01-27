@@ -207,7 +207,7 @@ const Navbar = () => {
             onClick={() => setIsMobileMenuOpen(false)}
             className={`flex items-center gap-3 font-bold p-3 rounded-xl ${isActive("/discovery") ? "bg-teal-50 text-teal-600" : "text-slate-600"}`}
           >
-            <Compass size={20} /> Explore Skills
+         Explore Skills
           </Link>
           <Link to="/about" onClick={() => setIsMobileMenuOpen(false)} className={`flex items-center gap-3 font-bold p-3 rounded-xl ${isActive("/about") ? "bg-teal-50 text-teal-600" : "text-slate-600"}`}>About</Link>
           <Link to="/contact" onClick={() => setIsMobileMenuOpen(false)} className={`flex items-center gap-3 font-bold p-3 rounded-xl ${isActive("/contact") ? "bg-teal-50 text-teal-600" : "text-slate-600"}`}>Contact Us</Link>

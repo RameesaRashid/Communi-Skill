@@ -122,7 +122,7 @@ const Discovery = () => {
       />
 
       {/* Hero Section */}
-      <section className="relative mb-16 text-center overflow-hidden h-140">
+      <section className="relative mb-16 text-center overflow-hidden h-[70vh] md:h-140">
         <video
           src={HeroSectionVideo}
           autoPlay
@@ -132,7 +132,7 @@ const Discovery = () => {
         />
         <div className="absolute inset-0 bg-black/40 z-10"></div>
         <div className="relative z-20 max-w-5xl mx-auto px-4 items-center mt-60">
-          <h1 className="text-5xl md:text-7xl font-extrabold text-white mb-6 tracking-tight min-h-[1.2em]">
+          <h1 className="text-3xl md:text-7xl font-extrabold text-white mb-6 tracking-tight min-h-[1.2em]">
             <TypeAnimation
               sequence={[
                 "Master New Skills",
@@ -149,7 +149,7 @@ const Discovery = () => {
             />
           </h1>
           <p
-            className="text-lg text-white/80 mb-10 max-w-4xl mx-auto leading-relaxed"
+            className="text-sm md:text-lg text-white/80 mb-10 max-w-4xl mx-auto leading-relaxed"
             data-aos="fade-up"
             data-aos-delay="200"
           >
@@ -157,7 +157,7 @@ const Discovery = () => {
             trading your expertise.
           </p>
           <div
-            className="relative group max-w-3xl mx-auto"
+            className="relative group max-w-100 md:max-w-5xl mx-auto"
             data-aos="fade-up"
             data-aos-delay="400"
           >
@@ -176,7 +176,7 @@ const Discovery = () => {
       </section>
 
       {/* Filter Bar */}
-      <div className="max-w-full px-15 mb-10" data-aos="fade-down">
+      <div className="max-w-full px-4 md:px-15 mb-10" data-aos="fade-down">
         <div className="flex items-center gap-3 overflow-x-auto pb-4 no-scrollbar">
           {categories.map((cat) => (
             <button

@@ -281,7 +281,7 @@ export const updateProfile = async (req: any, res: Response) => {
     ).select("-password");
 
     // We send back a new token if you want to refresh the frontend user state
-    const token = createToken(user._id.toString(), user.role);
+    const token = createToken(user!._id.toString(), user!.role);
 
     res.status(200).json({ user, token });
   } catch (error) {

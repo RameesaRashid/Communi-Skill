@@ -1,37 +1,61 @@
 import dotenv from "dotenv";
 dotenv.config();
 import express from 'express';
+import cors from 'cors';
+import mongoose from "mongoose";
+
+// Route Imports
 import authRoutes from './routes/authRoutes.js';
 import courseRoutes from './routes/courseRoutes.js';
 import discoveryRoutes from './routes/discoveryRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
 
-import cors from 'cors';
-import mongoose from "mongoose";
-
 const app = express();
-app.use(express.json()); 
 
+// MIDDLEWARE
+app.use(express.json()); 
+const allowedOrigins = [
+  "https://communi-skill-rameesa-rashids-projects.vercel.app",
+  "http://localhost:5173", // Standard Vite local port
+  "http://localhost:3000"  // In case you use a different local port
+];
 
 app.use(cors({
-  origin: 'http://localhost:5173', // Your Vite Frontend Address
+  origin: function (origin, callback) {
+    // Allow requests with no origin (like mobile apps or curl)
+    if (!origin) return callback(null, true);
+    
+    if (allowedOrigins.indexOf(origin) !== -1) {
+      callback(null, true);
+    } else {
+      callback(new Error('Not allowed by CORS'));
+    }
+  },
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
   allowedHeaders: ['Content-Type', 'Authorization'],
   credentials: true 
 }));
 
+// HEALTH CHECK ROUTE
+app.get("/", (req, res) => {
+  res.send("🚀 CommuniSkill API is live and healthy!");
+});
 
+// API ROUTES
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/users', authRoutes);
-app.use('/api/v1/admin', adminRoutes); // This matches your frontend calls
+app.use('/api/v1/admin', adminRoutes);
 app.use('/api/v1/courses', courseRoutes);
 app.use('/api/v1/discovery', discoveryRoutes);
 
+// DATABASE CONNECTION
 mongoose.connect(process.env.MONGO_URI!)
   .then(() => console.log("✅ CommuniSkill Database Connected"))
   .catch((err) => console.log("❌ Connection Error:", err));
 
+// SERVER STARTUP
+// Bind to 0.0.0.0 for Railway compatibility
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
+app.listen(Number(PORT), "0.0.0.0", () => {
   console.log(`🚀 Server is running on port ${PORT}`);
 });
