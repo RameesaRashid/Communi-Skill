@@ -16,7 +16,7 @@ const app = express();
 app.use(express.json()); 
 const allowedOrigins = [
   "https://communi-skill-rameesa-rashids-projects.vercel.app",
-  "https://communi-skill.vercel.app/",
+  "https://communi-skill.vercel.app",
   "http://localhost:5173", // Standard Vite local port
   "http://localhost:3000"  // In case you use a different local port
 ];
