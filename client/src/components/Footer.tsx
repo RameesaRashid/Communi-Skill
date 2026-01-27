@@ -57,7 +57,7 @@ const Footer = () => {
               </a>
             </div>
             <div className="flex items-center gap-2 text-slate-500 text-sm">
-              <Mail size={16} />
+              <Mail size={15} />
               <span>support@communiskill.com</span>
             </div>
           </div>
